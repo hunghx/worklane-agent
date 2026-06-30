@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Worklane AI Agent – Quản Lý Dự Án</title>
+  <meta name="description"
+    content="AI Agent hỗ trợ giao việc, lên kế hoạch tuần và theo dõi hiệu năng nhân sự theo dự án">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@300;400;500;600;700;800&display=swap"
+    rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+  <!-- Sidebar -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-logo">
+      <div class="logo-icon">
+        <svg width="28" height="28" viewBox="0 0 28 28" fill="none">
+          <rect width="28" height="28" rx="8" fill="url(#lg1)" />
+          <path d="M7 14l4 4 10-10" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" />
+          <defs>
+            <linearGradient id="lg1" x1="0" y1="0" x2="28" y2="28" gradientUnits="userSpaceOnUse">
+              <stop stop-color="#6366f1" />
+              <stop offset="1" stop-color="#a855f7" />
+            </linearGradient>
+          </defs>
+        </svg>
+      </div>
+      <span class="logo-text">Worklane<span class="logo-ai">AI</span></span>
+    </div>
+
+    <nav class="sidebar-nav">
+      <button class="nav-item active" id="nav-projects" onclick="switchTab('projects')">
+        <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <rect x="3" y="3" width="7" height="7" rx="1" />
+          <rect x="14" y="3" width="7" height="7" rx="1" />
+          <rect x="3" y="14" width="7" height="7" rx="1" />
+          <rect x="14" y="14" width="7" height="7" rx="1" />
+        </svg>
+        <span>Dự Án</span>
+      </button>
+      <button class="nav-item" id="nav-planning" onclick="switchTab('planning')">
+        <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01" />
+        </svg>
+        <span>Kế Hoạch Tuần</span>
+      </button>
+      <button class="nav-item" id="nav-progress" onclick="switchTab('progress')">
+        <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M9 11l3 3L22 4" />
+          <path d="M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11" />
+        </svg>
+        <span>Tiến Độ</span>
+      </button>
+      <button class="nav-item" id="nav-dashboard" onclick="switchTab('dashboard')">
+        <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M18 20V10M12 20V4M6 20v-6" />
+        </svg>
+        <span>Dashboard</span>
+      </button>
+      <button class="nav-item" id="nav-management" onclick="switchTab('management')">
+        <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M12 3v18m9-9H3" />
+          <circle cx="12" cy="12" r="3"/>
+        </svg>
+        <span>Quản Lý</span>
+      </button>
+    </nav>
+
+    <div class="sidebar-footer">
+      <div class="status-badge" id="mcpStatus">
+        <span class="status-dot"></span>
+        <span>Mock Server</span>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Main Content -->
+  <main class="main-content">
+    <!-- Header -->
+    <header class="topbar">
+      <div class="topbar-left">
+        <h1 class="page-title" id="pageTitle">Dự Án</h1>
+        <span class="page-subtitle" id="pageSubtitle">Quản lý danh sách dự án</span>
+      </div>
+      <div class="topbar-right">
+        <div class="dept-selector">
+          <label>Phòng ban:</label>
+          <select id="deptSelect" onchange="onDeptChange()">
+            <option value="dao-tao">Đào tạo</option>
+          </select>
+        </div>
+        <div class="current-week" id="currentWeek"></div>
+      </div>
+    </header>
+
+    <!-- TAB: Dự Án -->
+    <section class="tab-content active" id="tab-projects">
+      <div class="toolbar">
+        <div class="search-box">
+          <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="11" cy="11" r="8" />
+            <path d="m21 21-4.35-4.35" />
+          </svg>
+          <input type="text" id="projectSearch" placeholder="Tìm theo mã hoặc tên dự án..." oninput="filterProjects()">
+        </div>
+        <div class="toolbar-actions">
+          <button class="btn btn-secondary" onclick="loadProjects(true)" id="btnSyncProjects">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M23 4v6h-6M1 20v-6h6" />
+              <path d="M3.51 9a9 9 0 0114.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0020.49 15" />
+            </svg>
+            Đồng bộ từ MCP
+          </button>
+        </div>
+      </div>
+
+      <div class="projects-grid" id="projectsGrid">
+        <div class="loading-state">
+          <div class="spinner"></div>
+          <p>Đang tải dự án...</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB: Kế Hoạch Tuần -->
+    <section class="tab-content" id="tab-planning">
+      <div class="planning-layout">
+        <!-- Left Panel: Config -->
+        <div class="planning-config panel">
+          <h3 class="panel-title">⚙️ Cấu hình kế hoạch</h3>
+
+          <div class="form-group">
+            <label>Chọn dự án</label>
+            <select id="planProject" onchange="onPlanProjectChange()">
+              <option value="">-- Chọn dự án --</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label>Tuần</label>
+            <input type="week" id="planWeek" value="">
+          </div>
+
+          <div class="form-group">
+            <label>Nhân sự dự án</label>
+            <div class="members-list" id="planMembersList">
+              <p class="hint-text">Chọn dự án để xem nhân sự</p>
+            </div>
+            <button class="btn btn-ghost btn-sm" onclick="rescanMembers()" id="btnRescanMembers" style="display:none">
+              🔄 Quét lại nhân sự
+            </button>
+          </div>
+
+          <div class="form-group">
+            <label>Ý tưởng / Yêu cầu tuần này</label>
+            <div id="planExistingIssues" style="margin-bottom:0.75rem;display:none;">
+              <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.5rem">
+                <span style="font-size:0.85rem;font-weight:600;color:var(--text-secondary)">📥 Task đang mở trên MCP</span>
+                <button class="btn btn-ghost btn-sm" onclick="loadPlanExistingIssues()">🔄 Tải lại</button>
+              </div>
+              <div class="mgmt-list" id="planExistingIssuesList" style="max-height:150px;font-size:0.8rem;"></div>
+            </div>
+            <textarea id="planIdea"
+              placeholder="Mô tả công việc cần thực hiện trong tuần này...&#10;Ví dụ: Hoàn thiện session 7 về OOP, review bài tập của học viên, chuẩn bị đề kiểm tra..."
+              rows="5"></textarea>
+          </div>
+
+
+          <button class="btn btn-primary btn-full" onclick="generatePlan()" id="btnGenerate">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M12 2a10 10 0 100 20 10 10 0 000-20z" />
+              <path d="M12 8v4l3 3" />
+            </svg>
+            Tạo kế hoạch với AI
+          </button>
+        </div>
+
+        <!-- Right Panel: Plan Preview -->
+        <div class="planning-preview panel">
+          <div class="panel-header">
+            <h3 class="panel-title">📋 Kế hoạch tuần</h3>
+            <div class="panel-actions" id="planActions" style="display:none">
+              <button class="btn btn-secondary btn-sm" onclick="downloadPlan()">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="14" height="14">
+                  <path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4M7 10l5 5 5-5M12 15V3" />
+                </svg>
+                Tải .md
+              </button>
+              <button class="btn btn-primary btn-sm" onclick="savePlan()">
+                💾 Lưu
+              </button>
+              <button class="btn btn-accent btn-sm" onclick="pushToMCP()">
+                🚀 Đẩy lên MCP
+              </button>
+            </div>
+          </div>
+
+          <div class="plan-content" id="planContent">
+            <div class="empty-state">
+              <div class="empty-icon">✨</div>
+              <p>Nhập thông tin và nhấn <strong>"Tạo kế hoạch với AI"</strong> để bắt đầu</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Saved Plans -->
+      <div class="saved-plans panel" style="margin-top:1.5rem">
+        <div class="panel-header">
+          <h3 class="panel-title">📁 Kế hoạch đã lưu</h3>
+          <button class="btn btn-ghost btn-sm" onclick="loadSavedPlans()">Làm mới</button>
+        </div>
+        <div id="savedPlansList"></div>
+      </div>
+    </section>
+
+    <!-- TAB: Tiến Độ -->
+    <section class="tab-content" id="tab-progress">
+      <div class="toolbar">
+        <div class="filter-group">
+          <select id="progressProject" onchange="loadProgress()">
+            <option value="">Tất cả dự án</option>
+          </select>
+          <select id="progressStatus" onchange="loadProgress()">
+            <option value="">Tất cả trạng thái</option>
+            <option value="STARTED">Đang làm</option>
+            <option value="UNSTARTED">Chưa bắt đầu</option>
+            <option value="COMPLETED">Hoàn thành</option>
+            <option value="BACKLOG">Backlog</option>
+          </select>
+          <select id="progressMember" onchange="filterProgressByMember()">
+            <option value="">Tất cả thành viên</option>
+          </select>
+        </div>
+        <button class="btn btn-secondary" onclick="loadProgress(true)">
+          🔄 Làm mới
+        </button>
+      </div>
+
+      <div class="progress-summary" id="progressSummary"></div>
+      <div class="progress-list" id="progressList">
+        <div class="loading-state">
+          <div class="spinner"></div>
+          <p>Đang tải...</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB: Dashboard -->
+    <section class="tab-content" id="tab-dashboard">
+      <div class="dashboard-controls">
+        <div class="date-range">
+          <label>Từ ngày</label>
+          <input type="date" id="dashFrom">
+          <label>Đến ngày</label>
+          <input type="date" id="dashTo">
+        </div>
+        <div class="filter-group">
+          <select id="dashProject" onchange="loadDashboard()">
+            <option value="">Tất cả dự án</option>
+          </select>
+        </div>
+        <button class="btn btn-primary" onclick="loadDashboard()">📊 Phân tích</button>
+      </div>
+
+      <div class="dashboard-grid" id="dashboardGrid">
+        <div class="loading-state">
+          <div class="spinner"></div>
+          <p>Đang tải dữ liệu...</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB: Quản Lý -->
+    <section class="tab-content" id="tab-management">
+      <div class="management-layout">
+        <!-- Projects Panel -->
+        <div class="panel">
+          <div class="panel-header">
+            <h3 class="panel-title">📚 Dự án đồng bộ</h3>
+            <button class="btn btn-secondary btn-sm" onclick="loadMcpProjects()">
+              🔄 Tải từ MCP
+            </button>
+          </div>
+          <p class="hint-text">Chọn các dự án bạn muốn quản lý trong Agent này</p>
+          <div class="mgmt-list" id="mgmtProjectsList">
+            <div class="empty-state">Bấm "Tải từ MCP" để lấy danh sách dự án</div>
+          </div>
+        </div>
+
+        <!-- Members Panel -->
+        <div class="panel">
+          <div class="panel-header">
+            <h3 class="panel-title">👥 Nhân sự tham gia</h3>
+            <button class="btn btn-primary btn-sm" onclick="saveConfig()">
+              💾 Lưu Cấu Hình
+            </button>
+          </div>
+          <div class="form-group" style="margin-bottom: 1rem;">
+            <label>Chọn dự án:</label>
+            <select id="mgmtProjectSelect" onchange="renderManagementMembers()">
+              <option value="">-- Vui lòng chọn dự án bên trái trước --</option>
+            </select>
+          </div>
+          <p class="hint-text">Chọn nhân sự sẽ xuất hiện trong thống kê báo cáo</p>
+          <div class="mgmt-list" id="mgmtMembersList">
+            <div class="empty-state">Chọn dự án để xem nhân sự</div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Toast Notifications -->
+  <div class="toast-container" id="toastContainer"></div>
+
+  <!-- Modal: AI đang xử lý -->
+  <div class="modal-overlay" id="aiModal" style="display:none">
+    <div class="modal-card">
+      <div class="ai-processing">
+        <div class="ai-spinner">
+          <div class="ai-ring"></div>
+          <div class="ai-core">🤖</div>
+        </div>
+        <h3>AI đang lên kế hoạch...</h3>
+        <p id="aiModalStatus">Đang phân tích ý tưởng của bạn</p>
+        <div class="ai-progress-bar">
+          <div class="ai-progress-fill" id="aiProgressFill"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Plan Preview as Markdown -->
+  <div class="modal-overlay" id="mdModal" style="display:none" onclick="closeMdModal(event)">
+    <div class="modal-card modal-large">
+      <div class="modal-header" style="display:flex;justify-content:space-between;align-items:center;">
+        <h3 id="mdModalTitle">Xem file Markdown</h3>
+        <div style="display:flex;gap:0.5rem;align-items:center;">
+          <button class="btn btn-accent btn-sm" onclick="pushSavedPlanToMCP()" id="btnPushSavedPlan">
+            🚀 Đồng bộ task lên MCP
+          </button>
+          <button class="btn btn-ghost btn-sm"
+            onclick="document.getElementById('mdModal').style.display='none'">✕</button>
+        </div>
+      </div>
+      <pre class="md-preview" id="mdModalContent"></pre>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+
+</html>
